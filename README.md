@@ -3,6 +3,7 @@
 Aplikasi web untuk warga: **apakah tempat saya masuk kawasan rawan bencana (KRB) gunung api, bagaimana status resmi gunung terdekat, dan apa yang harus saya lakukan?**
 
 - Aplikasi: https://lingkar-aman.whitesand-94d3501c.eastasia.azurecontainerapps.io
+- Repo: https://github.com/rafipramudia14-rgb/lingkar-aman
 - Demo: `docs/DEMO.md` (tutorial bergambar) dan `docs/SKRIP_PERAGAAN.md` (skrip video: alasan, fungsi, alur kerja, peragaan, bedah kode)
 - Tim Kiyotaka, Telkom University Jakarta — MAGMA API Hack 2026
 
