@@ -69,7 +69,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible { outline: 3px solid 
 .credit { position: absolute; right: 12px; bottom: 8px; font-size: .72rem; color: rgba(255,255,255,.9); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 
 /* ---------- peta + panel ---------- */
-.mapwrap { position: relative; height: calc(100vh - 57px); min-height: 620px; border-top: 1px solid var(--line); }
+.mapwrap { scroll-margin-top: 57px; position: relative; height: calc(100vh - 57px); min-height: 620px; border-top: 1px solid var(--line); }
 #map { position: absolute; inset: 0; }
 .panel {
   position: absolute; z-index: 500; top: 16px; left: 16px; bottom: 16px; width: var(--panel-w);

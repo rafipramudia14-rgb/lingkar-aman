@@ -1,54 +1,93 @@
 # Lingkar Aman
 
-Aplikasi web yang menjawab satu pertanyaan warga: **seberapa dekat rumah saya dengan gunung api aktif, dan apakah rumah saya masuk radius bahaya yang direkomendasikan PVMBG?**
+Aplikasi web untuk warga: **apakah tempat saya masuk kawasan rawan bencana (KRB) gunung api, bagaimana status resmi gunung terdekat, dan apa yang harus saya lakukan?**
 
-> Aplikasi ini bukan kanal peringatan resmi PVMBG. Sumber informasi: MAGMA Indonesia, PVMBG.
+- Aplikasi: https://lingkar-aman.whitesand-94d3501c.eastasia.azurecontainerapps.io
+- Demo: `docs/DEMO.md`
+- Tim Kiyotaka, Telkom University Jakarta — MAGMA API Hack 2026
+
+> Aplikasi ini **bukan kanal peringatan resmi PVMBG**. Sumber data: MAGMA Indonesia, PVMBG.
 
 ## Masalah
-Status gunung api sudah diumumkan di MAGMA, tapi warga sering tidak tahu jarak rumahnya ke kawah, apakah rumahnya masuk radius larangan, dan apa arti "Waspada" atau "Siaga" bagi keluarganya.
+Status gunung api sudah diumumkan di MAGMA, tetapi warga sering tidak tahu apakah rumahnya masuk KRB, apa arti "Waspada" atau "Siaga", dan apa yang harus dilakukan saat itu juga.
 
-## Fitur utama
-1. Peta gunung api dengan warna sesuai level resmi MAGMA.
-2. Pilih lokasi (ketuk peta atau GPS), lalu muncul 5 gunung api terdekat beserta jarak.
-3. Lingkaran radius dari rekomendasi resmi dan keterangan apakah lokasi berada di dalamnya.
-4. Teks rekomendasi resmi ditampilkan apa adanya, lengkap dengan waktu terbit.
-5. Penjelasan empat level aktivitas dan tindakan yang disarankan.
-6. Daftar tas siaga keluarga (tersimpan di perangkat).
+## Fitur
+1. **Peta** gunung api berwarna sesuai level resmi, plus layer KRB resmi (WMS PVMBG).
+2. **Cek tempatmu**: ketuk peta atau pakai GPS. Muncul wilayah, status KRB, pemodelan sementara (jika ada), bahaya lain (gerakan tanah, gempa, tsunami), dan 5 gunung terdekat beserta jarak.
+3. **Rekomendasi resmi PVMBG** ditampilkan apa adanya, lengkap dengan tanggal laporan.
+4. **Alarm layar penuh** (sirene + getar) jika lokasi berada di KRB **dan** gunungnya berstatus resmi Siaga/Awas. Ada tombol uji alarm berlabel SIMULASI.
+5. **Darurat**: telepon 112/115, kirim lokasi via WhatsApp/SMS, arah menjauh dari gunung (OpenStreetMap), panduan tempat aman.
+6. **Bersiap**: arti empat level aktivitas dan daftar tas siaga (tersimpan di perangkat).
+7. Tanpa akun dan tanpa login pengguna.
 
 ## Pemanfaatan API MAGMA
-- Server mengambil daftar gunung api, level, rekomendasi, dan waktu terbit dari API MAGMA.
-- Login dilakukan dari server, paling banyak 1x per jam; token disimpan di server dan dipakai ulang.
-- Data di-cache minimal 60 detik (default 300 detik). Tidak ada polling di bawah 3 detik.
-- Jika data lebih tua dari 6 jam, aplikasi menampilkan peringatan "data mungkin tidak terkini".
-- Level dan status tidak diubah atau diprakirakan oleh aplikasi.
+Hanya endpoint yang tercantum di dokumentasi resmi:
 
-## Teknologi
-| Komponen | Versi | Sumber | Lisensi |
-|---|---|---|---|
-| Python | 3.11+ | python.org | PSF |
-| Flask | 3.1.2 | pypi.org/project/Flask | BSD-3-Clause |
-| Leaflet | 1.9.4 | leafletjs.com | BSD-2-Clause |
-| Peta OpenStreetMap | - | openstreetmap.org | ODbL |
+| Endpoint | Dipakai untuk |
+|---|---|
+| `POST /api/login/stakeholder` | Login dari server, paling banyak 1x per jam; token disimpan dan dipakai ulang; `Retry-After` dipatuhi |
+| `GET /api/v2/volcano/list` | Daftar gunung api, level, dan waktu berlaku (cache 5 menit) |
+| `GET /api/v2/volcano/var/{kode}` | Rekomendasi dan laporan terakhir (cache 30 menit) |
+| `GET /api/public/geohazard/my-location` | Wilayah, KRB, pemodelan sementara, bahaya lain (cache 1 jam per titik) |
+| WMS `pmbgi:KRB_GA_2023_KSP` | Layer KRB di peta (hanya dari zoom 9) |
 
-## Cara menjalankan
+Level, KRB, dan rekomendasi **tidak diubah atau diprakirakan**. Jarak dan arah menjauh dihitung aplikasi dan diberi label "bukan informasi resmi". Data lebih tua dari 6 jam diberi peringatan.
+
+## Struktur
+```
+backend/app.py           server Flask: API /api/*, header keamanan, pembatas per IP
+backend/magma_client.py  klien MAGMA: login, cache token & data
+frontend/                index.html, style.css, app.js (peta & alur), alarm.js, hero.js (banner), content.js (teks panduan)
+Dockerfile               image produksi (gunicorn, 1 worker)
+```
+
+## Menjalankan
+Lokal:
 ```bash
 pip install -r requirements.txt
-cp .env.example .env      # isi kredensial MAGMA, ubah MAGMA_MODE=live
-python backend/app.py     # buka http://127.0.0.1:8080
+cp .env.example .env          # isi MAGMA_BASE_URL, MAGMA_APP_ID, MAGMA_SECRET_KEY, lalu MAGMA_MODE=live
+python backend/app.py         # http://127.0.0.1:8080
 ```
 Tanpa kredensial, aplikasi berjalan dengan data contoh (`MAGMA_MODE=mock`) dan menampilkan label "Mode contoh".
 
+Docker:
+```bash
+docker build -t lingkar-aman .
+docker run -p 8080:8080 --env-file .env lingkar-aman
+```
+
+## Deploy
+Berjalan di **Azure Container Apps** (grup resource sendiri `rg-lingkar-aman`, 1 replika 0,25 vCPU). App ID dan Secret Key disimpan sebagai *secret* Container Apps, tidak ada di repo maupun image.
+
+Alternatif open source (aturan 10.5): image yang sama bisa dijalankan di server/VPS mana pun dengan Docker atau Podman, di belakang Caddy atau Nginx. Azure dipilih karena tersedia gratis lewat Azure for Students dan memberi alamat HTTPS publik tanpa server sendiri.
+
 ## Keamanan
-- Secret Key dan token hanya di `.env` / server, tidak ada di kode atau peramban (`.env` dan `.token_cache` masuk `.gitignore`).
-- Validasi masukan lat/lon, pembatas 60 permintaan per menit per IP, header CSP dan nosniff.
-- Tidak ada fitur unggah berkas maupun halaman admin.
-- Hasil `pip-audit`: _(lampirkan sebelum pengumpulan)_.
+- Secret Key dan token hanya di server (`.env`, secret Azure). `.env` dan `.token_cache` ada di `.gitignore` dan `.dockerignore`.
+- Peramban tidak pernah memanggil API MAGMA yang butuh token; semuanya lewat server.
+- Validasi lat/lon dan kode gunung, 60 permintaan/menit per IP, CSP, nosniff, hanya berkas statis yang terdaftar yang disajikan.
+- `pip-audit` (13 Des 2026): tidak ada kerentanan diketahui (Flask dinaikkan ke 3.1.3).
+
+## Lisensi komponen
+| Komponen | Versi | Lisensi |
+|---|---|---|
+| Python | 3.12 | PSF |
+| Flask | 3.1.3 | BSD-3-Clause |
+| Gunicorn | 23.0.0 | MIT |
+| Leaflet | 1.9.4 | BSD-2-Clause |
+| Peta dasar OpenStreetMap | - | ODbL (© kontributor OpenStreetMap) |
+| Data MAGMA & layer KRB | - | PVMBG, dipakai sesuai ketentuan MAGMA API Hack 2026 |
+
+Foto banner (Wikimedia Commons):
+| Foto | Pembuat | Lisensi |
+|---|---|---|
+| Gunung Merapi dari Merbabu (`frontend/merapi.jpg`) | Dave Wiggers | CC0 |
+| Search and rescue teams in Yalimo, Papua | Basarnas | Domain publik |
+| AW139 TNI AU-Basarnas HEXIA 2025 (3) | Jauhsekali | CC BY-SA 4.0 |
 
 ## Penggunaan asisten AI
-- Claude (Anthropic), lewat Claude Code: membantu menyusun kerangka kode, tampilan, dan dokumentasi. Seluruh kode ditinjau dan dipahami tim.
+Claude (Anthropic) lewat Claude Code membantu menyusun kode, tampilan, dan dokumentasi. Seluruh hasil ditinjau tim.
 
 ## Rencana pengembangan
-- Notifikasi saat level gunung di sekitar lokasi berubah (Web Push / ntfy, keduanya open source).
-- Rute ke titik kumpul terdekat (OSRM, open source).
-- Data gempa bumi, tsunami, dan gerakan tanah bila tersedia di API MAGMA.
+- Notifikasi saat level gunung di sekitar lokasi berubah (Web Push / ntfy).
+- Rute ke titik kumpul resmi bila datanya tersedia.
 - Mode luring (PWA) untuk daerah sinyal lemah.
