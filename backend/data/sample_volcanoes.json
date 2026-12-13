@@ -1,0 +1,16 @@
+{
+  "_catatan": "DATA CONTOH untuk pengembangan. Level, rekomendasi, dan waktu di sini BUKAN data resmi. Ganti dengan API MAGMA (MAGMA_MODE=live).",
+  "volcanoes": [
+    {"code": "MER", "name": "Merapi", "lat": -7.5407, "lon": 110.4457, "elevation_m": 2930, "level": 3, "level_label": "Level III (Siaga)", "recommendation": "[CONTOH] Tidak melakukan aktivitas di daerah potensi bahaya sejauh 7 km dari puncak.", "radius_km": 7, "issued_at": "2026-12-09T06:00:00+07:00"},
+    {"code": "SMR", "name": "Semeru", "lat": -8.108, "lon": 112.922, "elevation_m": 3676, "level": 2, "level_label": "Level II (Waspada)", "recommendation": "[CONTOH] Tidak melakukan aktivitas dalam radius 3 km dari kawah.", "radius_km": 3, "issued_at": "2026-12-09T06:00:00+07:00"},
+    {"code": "TPR", "name": "Tangkuban Parahu", "lat": -6.77, "lon": 107.60, "elevation_m": 2084, "level": 1, "level_label": "Level I (Normal)", "recommendation": "[CONTOH] Masyarakat tidak mendekati dasar kawah.", "radius_km": null, "issued_at": "2026-12-09T06:00:00+07:00"},
+    {"code": "LWK", "name": "Lewotobi Laki-laki", "lat": -8.542, "lon": 122.775, "elevation_m": 1584, "level": 3, "level_label": "Level III (Siaga)", "recommendation": "[CONTOH] Tidak melakukan aktivitas dalam radius 6 km dari pusat erupsi.", "radius_km": 6, "issued_at": "2026-12-09T06:00:00+07:00"},
+    {"code": "IBU", "name": "Ibu", "lat": 1.488, "lon": 127.63, "elevation_m": 1325, "level": 2, "level_label": "Level II (Waspada)", "recommendation": "[CONTOH] Tidak beraktivitas dalam radius 2 km dari kawah aktif.", "radius_km": 2, "issued_at": "2026-12-09T06:00:00+07:00"},
+    {"code": "RUA", "name": "Ruang", "lat": 2.30, "lon": 125.37, "elevation_m": 725, "level": 2, "level_label": "Level II (Waspada)", "recommendation": "[CONTOH] Tidak beraktivitas dalam radius 2 km dari kawah.", "radius_km": 2, "issued_at": "2026-12-09T06:00:00+07:00"},
+    {"code": "MAR", "name": "Marapi", "lat": -0.381, "lon": 100.473, "elevation_m": 2891, "level": 2, "level_label": "Level II (Waspada)", "recommendation": "[CONTOH] Tidak beraktivitas dalam radius 3 km dari Kawah Verbeek.", "radius_km": 3, "issued_at": "2026-12-09T06:00:00+07:00"},
+    {"code": "SIN", "name": "Sinabung", "lat": 3.17, "lon": 98.392, "elevation_m": 2460, "level": 1, "level_label": "Level I (Normal)", "recommendation": "[CONTOH] Tidak mendekati kawah.", "radius_km": null, "issued_at": "2026-12-09T06:00:00+07:00"},
+    {"code": "LOK", "name": "Lokon", "lat": 1.358, "lon": 124.792, "elevation_m": 1580, "level": 2, "level_label": "Level II (Waspada)", "recommendation": "[CONTOH] Tidak beraktivitas dalam radius 1,5 km dari Kawah Tompaluan.", "radius_km": 1.5, "issued_at": "2026-12-09T06:00:00+07:00"},
+    {"code": "DUK", "name": "Dukono", "lat": 1.693, "lon": 127.894, "elevation_m": 1229, "level": 2, "level_label": "Level II (Waspada)", "recommendation": "[CONTOH] Tidak beraktivitas dalam radius 3 km dari Kawah Malupang Warirang.", "radius_km": 3, "issued_at": "2026-12-09T06:00:00+07:00"},
+    {"code": "KAR", "name": "Karangetang", "lat": 2.781, "lon": 125.407, "elevation_m": 1797, "level": 2, "level_label": "Level II (Waspada)", "recommendation": "[CONTOH] Tidak beraktivitas dalam radius 2,5 km dari kawah.", "radius_km": 2.5, "issued_at": "2026-12-09T06:00:00+07:00"}
+  ]
+}

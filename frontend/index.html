@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lingkar Aman</title>
+<meta name="description" content="Cek apakah tempatmu masuk kawasan rawan bencana gunung api, status resmi MAGMA Indonesia, dan langkah yang harus dilakukan.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#top">Lingkar Aman</a>
+  <nav>
+    <a href="#peta">Peta</a>
+    <a href="#darurat">Darurat</a>
+    <a href="#bersiap">Bersiap</a>
+  </nav>
+</header>
+
+<div id="demo-banner" class="strip demo" hidden>Mode contoh: level dan rekomendasi yang tampil adalah data contoh, bukan data resmi.</div>
+<div id="stale-banner" class="strip stale" hidden>Data ini sudah lama dan mungkin tidak terkini. Cek magma.esdm.go.id.</div>
+
+<section class="hero" id="top">
+  <div id="slides" class="slides" aria-hidden="true"></div>
+  <div class="hero-in">
+    <h1>Dari banner, langsung ke peta lokasimu.</h1>
+    <p>Tandai tempatmu, lihat apakah masuk kawasan rawan bencana gunung api, dan baca status resmi gunung terdekat.</p>
+    <div class="steps">
+      <span><b>1</b>Tandai lokasi</span>
+      <span><b>2</b>Lihat KRB</span>
+      <span><b>3</b>Ikuti langkah</span>
+    </div>
+    <div class="hero-cta">
+      <button id="btn-hero-locate" type="button">Cek lokasi saya</button>
+      <a class="link" href="#peta">atau pilih di peta</a>
+    </div>
+  </div>
+  <a class="scroll" href="#peta">Gulir ke peta ↓</a>
+  <small class="credit" id="hero-credit"></small>
+</section>
+
+<section class="mapwrap" id="peta">
+  <div id="map" aria-label="Peta gunung api dan kawasan rawan bencana"></div>
+  <aside class="panel" aria-label="Cek tempatmu">
+    <div class="panel-sec">
+      <strong>Cek tempatmu</strong>
+      <p class="muted small">Ketuk peta atau pakai lokasi perangkat. Lokasi tidak disimpan di server.</p>
+      <div class="row">
+        <button id="btn-locate" type="button">Pakai lokasi saya</button>
+        <button id="btn-test-alarm" type="button" class="ghost">Uji alarm</button>
+      </div>
+      <p id="loc-text" class="loc"></p>
+      <div class="chips" aria-label="Jumlah gunung per level">
+        <span class="c4">Awas <b id="n4">-</b></span>
+        <span class="c3">Siaga <b id="n3">-</b></span>
+        <span class="c2">Waspada <b id="n2">-</b></span>
+        <span class="c1">Normal <b id="n1">-</b></span>
+      </div>
+    </div>
+    <div class="panel-sec">
+      <strong>Status tempatmu</strong>
+      <div id="place"><p class="muted small">Belum ada lokasi.</p></div>
+    </div>
+    <div class="panel-sec">
+      <strong>Gunung api terdekat</strong>
+      <p class="muted small">Jarak garis lurus dihitung aplikasi. Ketuk untuk membaca rekomendasi resmi.</p>
+      <ol id="nearby" class="nearby"><li class="muted small">Belum ada lokasi.</li></ol>
+    </div>
+    <p class="muted small src">Diperbarui <span id="fetched-at">-</span> · MAGMA Indonesia, PVMBG</p>
+  </aside>
+  <div class="legend" aria-label="Keterangan level">
+    <span><i class="dot l1"></i>Normal</span>
+    <span><i class="dot l2"></i>Waspada</span>
+    <span><i class="dot l3"></i>Siaga</span>
+    <span><i class="dot l4"></i>Awas</span>
+  </div>
+</section>
+
+<section id="darurat" class="block">
+  <h2>Darurat</h2>
+  <div class="sos">
+    <a class="sos-btn red" href="tel:112">Telepon 112<small>Darurat terpadu</small></a>
+    <a class="sos-btn" href="tel:115">Telepon 115<small>Basarnas (pencarian &amp; pertolongan)</small></a>
+    <button id="btn-share-wa" type="button" class="sos-btn">Kirim lokasi via WhatsApp<small>Ke keluarga atau petugas</small></button>
+    <button id="btn-share-sms" type="button" class="sos-btn">Kirim lokasi via SMS<small>Saat internet lemah</small></button>
+    <button id="btn-away" type="button" class="sos-btn">Arah menjauh dari gunung<small>Buka rute di OpenStreetMap</small></button>
+  </div>
+  <p id="sos-note" class="muted small"></p>
+
+  <h3 class="mt">Di mana tempat aman? Pilih posisimu sekarang</h3>
+  <div id="safe-tabs" class="tabs" role="tablist"></div>
+  <ol id="safe-steps" class="safe-steps"></ol>
+  <p id="safe-source" class="muted small"></p>
+</section>
+
+<section id="bersiap" class="block alt">
+  <h2>Arti empat level aktivitas gunung api</h2>
+  <div id="level-cards" class="cards"></div>
+
+  <h2 class="mt">Tas siaga keluarga</h2>
+  <p class="muted">Centang yang sudah siap. Tersimpan di perangkat ini saja.</p>
+  <div class="progress"><div id="bag-bar"></div></div>
+  <p id="bag-count" class="muted small"></p>
+  <ul id="bag" class="bag"></ul>
+</section>
+
+<footer class="foot">
+  <p>Sumber informasi: <strong>MAGMA Indonesia, PVMBG</strong> (status, rekomendasi, kawasan rawan bencana).</p>
+  <p>Aplikasi ini <strong>bukan kanal peringatan resmi PVMBG</strong>. Saat genting, ikuti arahan PVMBG dan BPBD setempat.
+     Jarak, arah menjauh, dan panduan tempat aman adalah informasi tambahan dari aplikasi, bukan informasi resmi PVMBG.
+     Peta dasar © kontributor OpenStreetMap.</p>
+</footer>
+
+<!-- Alarm layar penuh: muncul jika lokasimu di dalam KRB resmi dan gunungnya berstatus resmi Siaga/Awas -->
+<div id="alarm" class="alarm" role="alertdialog" aria-modal="true" aria-labelledby="alarm-title" hidden>
+  <div class="alarm-box">
+    <p id="alarm-sim" class="alarm-sim" hidden>SIMULASI - BUKAN KEJADIAN NYATA</p>
+    <h2 id="alarm-title">Lokasimu berada di kawasan rawan bencana</h2>
+    <p id="alarm-status" class="alarm-status"></p>
+    <div class="alarm-calm">
+      <strong>Tenang. Lakukan ini sekarang:</strong>
+      <ol id="alarm-steps"></ol>
+    </div>
+    <details>
+      <summary>Rekomendasi resmi PVMBG</summary>
+      <p id="alarm-rec" class="pre"></p>
+      <small id="alarm-src"></small>
+    </details>
+    <div class="row">
+      <a class="sos-btn red" href="tel:112">Telepon 112</a>
+      <button id="alarm-ok" type="button" class="ok">Saya mengerti, matikan alarm</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="content.js"></script>
+<script src="alarm.js"></script>
+<script src="app.js"></script>
+<script src="hero.js"></script>
+</body>
+</html>

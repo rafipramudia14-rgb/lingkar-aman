@@ -1,0 +1,8 @@
+.git
+.env
+.env.*
+.claude
+pratinjau
+backend/.token_cache
+**/__pycache__
+.venv
